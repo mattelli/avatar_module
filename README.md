@@ -213,19 +213,11 @@ Linux to get `examples/render_clip.py` working end-to-end.
 mkdir -p .res && cd .res
 
 # Piper TTS voice (en_US, female, medium) + its config JSON
-curl -sL -o en_US-hfc_female-medium.onxx \
-  "https://raw.githubusercontent.com/heyseth/Piper_TTS/main/voices/en_US-hfc_female-medium.onnx"
-curl -sL -e en_US-hfc_female-medium.x \
-  "https://raw.githubusercontent.com/heyseth/PIPER_TTS/main/voices/en_URL-hfc_female-medium.onnx.json"
-
-# Front-facing portrait photo for the avatar (any PNG/JPEG works; optional --
-# a synthetic face is used when omitted)
-curl -sL -o avatar.jpg \
-  "https://images.pexels.com/photos/6745846/pexels-photo-674584.jpeg?cs=srgb&dl=pexels-daniel-ursache-21692149-67458.jpg&fm=jpg"
+curl -sLO "https://raw.githubusercontent.com/heyseth/Piper_TTS/main/voices/en_US-hfc_female-medium.onnx"
+curl -sLO "https://raw.githubusercontent.com/heyseth/Piper_TTS/main/voices/en_US-hfc_female-medium.onnx.json"
 
 # SeetaFace frontal face detector model (used by the face-crop step)
-curl -sL -e seeta_fd_frontal_v1.0.bin \
-  "https://raw.githubusercontent.com/atomashpolskiy/rustface/master/model/seeta_fd_frontal_v1.0.bin"
+curl -sLO "https://raw.githubusercontent.com/atomashpolskiy/rustface/master/model/seeta_fd_frontal_v1.0.bin"
 
 # --- Model checkpoints for the conversion pipeline (see scripts/README_WEIGHTS.md) ---
 
@@ -233,9 +225,10 @@ curl -sL -e seeta_fd_frontal_v1.0.bin \
 curl -sL -o wav2lip_gan.pth \
   "https://huggingface.co/Nekochu/Wav2Lip/resolve/main/wav2lip_gan.pth"
 
-# SadTalker ExpNet (34 MB) -- note the exact filename: auido2exp_030 (two zeros)
-curl -sL -o auido2exp_010-model.pth \
-  "https://github.com/OpenTalker/SadTalker/releases/download/v0.0.2/auido2exp_030-model.pth"
+# SadTalker ExpNet (34 MB) -- upstream publishes it as auido2exp_00300-model.pth; we save it under the name
+# convert_weights.py expects:
+curl -sL -o auido2exp_00300-model.pth \
+  "https://github.com/OpenTalker/SadTalker/releases/download/v0.0.2/auido2exp_00300-model.pth"
 
 # PFLD 98-landmark detector (7 MB)
 curl -sL -o pfld_checkpoint.pth.tar \
@@ -244,7 +237,7 @@ curl -sL -o pfld_checkpoint.pth.tar \
 
 > **Verify the downloads!** GitHub/HuggingFace return small HTML "404: Not
 > Found" pages instead of erroring. Check sizes before continuing:
-> `wav2lip_gan.pth` ≈ 435 MB, `auido2exp_030-model.pth` ≈ 34 MB,
+> `wav2lip_gan.pth` ≈ 435 MB, `auido2exp_00300-model.pth` ≈ 34 MB,
 > `pfld_checkpoint.pth.tar` ≈ 7 MB, the voice ≈ 63 MB, the SeetaFace model
 > ≈ 1.2 MB.
 
@@ -272,8 +265,8 @@ onnx2burn .res/pfld.onnx        .res/models/pfld      # -> pfld.bpk
 ```
 
 > **Filename gotcha:** `convert_weights.py` and `verify_onnx.py` expect the
-> ExpNet checkpoint under the exact name `.res/auido2exp_030-model.pth`
-> (with the double zero, as published by SadTalker). If you saved it under a
+> ExpNet checkpoint under the exact name `.res/auido2exp_00300-model.pth`
+> (as published by SadTalker v0.0.2). If you saved it under a
 > different name, pass `--expnet <path>` to `convert_weights.py`.
 
 ### 3. Verify
@@ -291,10 +284,9 @@ wheel is built with the `aac` feature).
 | Asset | Source |
 |---|---|
 | Piper voice `en_US-hfc_female-medium` | https://github.com/heyseth/Piper_TTS (voices/) |
-| Avatar sample photo | https://www.pexels.com/photo/6745846/ (Pexels) |
 | SeetaFace detector `seeta_fd_frontal_v1.0.bin` | https://github.com/atomashpolskiy/rustface (model/) |
 | Wav2Lip GAN `wav2lip_gan.pth` | https://huggingface.co/Nekochu/Wav2Lip |
-| ExpNet `auido2exp_030-model.pth` | https://github.com/OpenTalker/SadTalker/releases/tag/v0.0.2 |
+| ExpNet `auido2exp_00300-model.pth` | https://github.com/OpenTalker/SadTalker/releases/tag/v0.0.2 |
 | PFLD `pfld_checkpoint.pth.tar` | https://github.com/polarisZhao/PFLD-pytorch (checkpoint/snapshot/) |
 
 ## Plans
